@@ -1,0 +1,8 @@
+VFX Shaders Lite
+Credits and origin of the content
+
+All scripts, shaders and scenes in this pack are original work by Dimension Almios,
+covered by LICENSE.txt.
+
+No third-party assets are included. The images in demo/assets/ (the knight and the
+meadow) were generated procedurally by our own tools.
