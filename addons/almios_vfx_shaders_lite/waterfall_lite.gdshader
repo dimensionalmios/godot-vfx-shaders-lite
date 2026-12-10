@@ -69,18 +69,21 @@ void fragment() {
 	vec3 col = mix(water_dark.rgb, water.rgb, edge(sheet - 0.5));
 	col = mix(col, mix(water.rgb, foam.rgb, 0.35), edge(sheet - 0.72));
 
-	// streaks: thin dashes in lanes, each lane with its own width, speed and length
-	vec2 sp = vec2(u * aspect * 22.0, UV.y);
+	// streaks: threads of white water in lanes, each lane with its own width, speed and length.
+	// The lanes sway a little as they fall, and each thread thins and fades at both ends.
+	float meander = (vnoise(vec2(u * aspect * 3.0, UV.y * 2.5 - t * 0.6)) - 0.5) * 0.7;
+	vec2 sp = vec2(u * aspect * 30.0 + meander, UV.y);
 	float cell = floor(sp.x);
 	float lane = fract(sp.x) - 0.5;
-	float width = mix(0.09, 0.22, hash(vec2(cell, 4.0)));
+	float width = mix(0.08, 0.24, hash(vec2(cell, 4.0)));
 	float dash = vnoise(vec2(cell * 3.7, sp.y * mix(1.5, 3.5, hash(vec2(cell, 2.0)))
 			- t * 1.4 * mix(1.0, 1.8, hash(vec2(cell, 8.0))) + hash(vec2(cell, 1.0)) * 10.0));
-	float taper = clamp((dash - (0.8 - 0.2 * streaks)) / 0.035, 0.0, 1.0);
-	float on = step(hash(vec2(cell, 6.0)), 0.35 + 0.5 * streaks) * step(0.01, streaks);
+	float taper = clamp((dash - (0.68 - 0.2 * streaks)) / 0.16, 0.0, 1.0);
+	float on = step(hash(vec2(cell, 6.0)), 0.4 + 0.5 * streaks) * step(0.01, streaks);
 	// no streak in the outer band: half a streak against a side reads as a cut
 	float keep = smoothstep(0.015, 0.05, side);
-	col = mix(col, foam.rgb, edge(width * taper - abs(lane)) * smoothstep(0.0, 0.6, taper) * on * keep * 0.85);
+	float thread = edge(width * sqrt(taper) - abs(lane));
+	col = mix(col, foam.rgb, thread * sqrt(taper) * on * keep * 0.85);
 
 	// the side bands: lighter water of uneven width, with a thin foam line on the outside
 	float rim_n = vnoise(vec2((UV.y - fall) * 6.0, 11.0 + step(0.5, u) * 5.0));
